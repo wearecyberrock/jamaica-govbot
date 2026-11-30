@@ -24,6 +24,8 @@ _env_static = os.getenv("STATIC_FRONTEND_DIR", "").strip()
 STATIC_FRONTEND_DIR: Path | None = Path(_env_static).resolve() if _env_static else (ROOT_DIR / "frontend" / "out")
 
 SEED_PACKAGE_DIR = DATA_DIR / "seed_package"
+# JAHTARIA Master Archive V2 (2026-11-30): named cases, 42 interview events, 86 originals. Preferred when present.
+MASTER_ARCHIVE_DIR = DATA_DIR / "master_archive_v2"
 OFFICIAL_PDFS_DIR = DATA_DIR / "official_pdfs"
 BLUEPRINTS_DIR = DATA_DIR / "blueprints"
 GENERATED_DIR = DATA_DIR / "generated"
@@ -36,9 +38,14 @@ for _d in (DATA_DIR, SEED_PACKAGE_DIR, OFFICIAL_PDFS_DIR, BLUEPRINTS_DIR, GENERA
 
 
 def bootstrap_bundled_data() -> None:
-    """Copy bundled seed_package, official_pdfs, and logo into writable user DATA_DIR on first desktop run."""
+    """Copy bundled seed_package, official_pdfs, master_archive_v2 and logo into writable user DATA_DIR on first desktop run."""
     if BUNDLED_DATA_DIR == DATA_DIR or not BUNDLED_DATA_DIR.exists():
         return
+
+    archive_src = BUNDLED_DATA_DIR / "master_archive_v2"
+    if archive_src.exists() and not MASTER_ARCHIVE_DIR.exists():
+        import shutil
+        shutil.copytree(archive_src, MASTER_ARCHIVE_DIR)
 
     for sub in ("seed_package", "official_pdfs"):
         src_dir = BUNDLED_DATA_DIR / sub
