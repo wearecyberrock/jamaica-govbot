@@ -752,6 +752,16 @@ def _map_category_to_theme(category: str | None, code: str | None) -> str:
     return "purpose_of_trip"
 
 
+def _archive_evidence(client: ClientCase) -> str:
+    """Relevant passages from the Master Archive V2 (real assessments, mocks, transcripts) for this client."""
+    try:
+        from app.services.archive_knowledge import client_context
+        block = client_context(client, k=4)
+    except Exception:
+        return ""
+    return (block + "\nBase the new questions on what the embassy actually asked similar clients above.\n") if block else ""
+
+
 def generate_relationship_questions(
     db: Session,
     case_id: str | None = None,
@@ -790,6 +800,7 @@ def generate_relationship_questions(
         f"Focus filter: {focus}.\n"
         f"Active risk flags: {', '.join(f.title for f in flags if f.severity in ('red', 'amber')) or 'None'}.\n"
         f"Avoid repeating existing questions: {list(existing_qs)[:8]}.\n"
+        f"{_archive_evidence(target_client)}"
         "Return ONLY valid JSON array of objects: [{\"theme_id\": \"purpose_of_trip|employment|monthly_income|funding_trip|us_relatives|prior_refusal|business_income|travel_history|study_plan\", \"question_text\": \"...\", \"rationale\": \"...\"}]."
     )
     llm_res = call_llm_detailed(db, COMPLIANCE_SYSTEM_PROMPT, llm_prompt)

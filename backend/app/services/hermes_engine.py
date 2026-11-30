@@ -977,6 +977,14 @@ def _build_client_context(db: Session, client: ClientCase | None, extra_context:
             asset_lines = [f"  - {a.title} ({a.filename}, status={a.approval_status})" for a in client.assets[:6]]
             blocks.append("Generated Client Documents/Assets:\n" + "\n".join(asset_lines))
 
+        try:  # Master Archive V2: the most relevant real past cases for this client's profile
+            from app.services.archive_knowledge import client_context as _archive_ctx
+            _arch = _archive_ctx(client)
+            if _arch:
+                blocks.append(_arch)
+        except Exception:
+            pass
+
     if extra_context:
         blocks.append(extra_context)
     return ("\n\n" + "\n\n".join(blocks)) if blocks else ""
