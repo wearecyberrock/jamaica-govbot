@@ -680,7 +680,7 @@ def seed_all(db: Session) -> None:
                     case_id=cid,
                     access_code=f"JAH-{cid}",
                     pseudonym=f"Reference Case {cid}",
-                    full_name=extra.get("full_name") or item.get("client_name") or f"Reference Case {cid}",
+                    full_name=(item.get("client_name") or "").strip() or extra.get("full_name") or f"Reference Case {cid}",  # the archive name wins
                     nationality="Jamaica",
                     parish=extra.get("parish", "Kingston & St. Andrew"),
                     visa_class=item.get("visa_class") if item.get("visa_class") != "unknown" else "B1/B2",
