@@ -469,6 +469,18 @@ standing_score: 0
     )
 
 
+def _archive_name(item: dict) -> str:
+    """The client's name from the archive: client_name, else the name on the case's own linked files."""
+    name = (item.get("client_name") or "").strip()
+    if name:
+        return name
+    try:
+        from app.services.archive_knowledge import case_files, name_from_files
+        return name_from_files(case_files(item.get("case_id", "")))
+    except Exception:
+        return ""
+
+
 def seed_all(db: Session) -> None:
     """Idempotently seed Branding, Users, Taxonomy, 33+1 Cases, Events, Manifest, Gov Sources, PDFs & Obsidian."""
 
@@ -680,7 +692,7 @@ def seed_all(db: Session) -> None:
                     case_id=cid,
                     access_code=f"JAH-{cid}",
                     pseudonym=f"Reference Case {cid}",
-                    full_name=(item.get("client_name") or "").strip() or extra.get("full_name") or f"Reference Case {cid}",  # the archive name wins
+                    full_name=_archive_name(item) or extra.get("full_name") or f"Reference Case {cid}",  # the archive name wins
                     nationality="Jamaica",
                     parish=extra.get("parish", "Kingston & St. Andrew"),
                     visa_class=item.get("visa_class") if item.get("visa_class") != "unknown" else "B1/B2",

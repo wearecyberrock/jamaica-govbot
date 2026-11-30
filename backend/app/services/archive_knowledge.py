@@ -126,7 +126,7 @@ def client_context(client: Any, k: int = 5) -> str:
     """A prompt block of the most relevant archive passages for this client, with source IDs."""
     if client is None:
         return ""
-    own = client_files(getattr(client, "full_name", None))
+    own = sorted(set(client_files(getattr(client, "full_name", None)) + case_files(getattr(client, "case_id", "") or "")))
     hits = search(profile_query(client), k=k, prefer_files=own)
     if not hits:
         return ""
@@ -138,3 +138,52 @@ def client_context(client: Any, k: int = 5) -> str:
         snippet = re.sub(r"\s+", " ", h["text"]).strip()[:600]
         lines.append(f"  - [{h['source_id']} {h['filename']}] {snippet}")
     return "\n".join(lines)
+
+
+# ── Linking cases to their own documents (exact, by file fingerprint) ──────────────────────────────────────────
+# cases_named.jsonl lists each case's sources in the v0.1 numbering (SRC025), whose file names were blanked. The
+# v0.1 manifest keeps each file's SHA-256, and the V2 manifest has the same SHA-256 with the real file name, so the
+# link is exact: same bytes, same file. Nothing is guessed.
+_FILE_WORDS = set("""client assessment visa mock interview report screening summary readiness editable internal agency notes
+consular electronic application center print ds ds-160 b1 b2 student us u.s jahtaria complete reissued feedback""".split())
+
+
+@lru_cache(maxsize=1)
+def _case_files() -> dict[str, list[str]]:
+    import csv
+    old_m = MASTER_ARCHIVE_DIR / "prior_v01" / "source_manifest.csv"
+    new_m = MASTER_ARCHIVE_DIR / "not restricted" / "manifest.csv"
+    cases = MASTER_ARCHIVE_DIR / "not restricted" / "cases_named.jsonl"
+    if not (old_m.exists() and new_m.exists() and cases.exists()):
+        return {}
+    with old_m.open(encoding="utf-8") as f:
+        old = {r["source_id"]: r["sha256"] for r in csv.DictReader(f)}
+    with new_m.open(encoding="utf-8") as f:
+        new = {r["sha256"]: r["filename"] for r in csv.DictReader(f)}
+    out: dict[str, list[str]] = {}
+    for line in cases.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        files = [new[old[s]] for s in (row.get("source_ids") or []) if s in old and old[s] in new]
+        if files:
+            out[row["case_id"]] = files
+    return out
+
+
+def case_files(case_id: str) -> list[str]:
+    """The archive files a case was built from (exact SHA-256 link)."""
+    return list(_case_files().get(str(case_id).upper(), []))
+
+
+def name_from_files(files: list[str]) -> str:
+    """The person's name as written in their own file names: the longest name found (e.g. "Marelene Shaw Kerr"),
+    or the first name alone when that is all the files say ("Garfield"). Empty when no name is present."""
+    best: list[str] = []
+    for f in files:
+        stem = re.sub(r"\.[A-Za-z0-9]+$", "", f)
+        words = [w for w in re.split(r"[_\s]+", re.sub(r"\(\d+\)", "", stem)) if w]
+        name = [w for w in words if re.fullmatch(r"[A-Z][a-z]+", w) and w.lower() not in _FILE_WORDS]
+        if len(name) > len(best):
+            best = name[:3]
+    return " ".join(best)

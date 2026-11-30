@@ -19,3 +19,17 @@ def test_profile_search_returns_cited_passages():
     assert "Jahtaria archive evidence" in block
     assert "S036" in block  # Richard Brock's own student screening report comes first
     assert ak.client_context(None) == ""
+
+
+def test_unnamed_cases_link_to_their_own_files_by_fingerprint():
+    assert ak.case_files("C019") == ["Brandy_Thompson_Client_Assessment.docx"]
+    assert ak.case_files("C015") == ["Garfield.txt", "Garfield_Client_Assessment.docx"]
+    assert ak.case_files("C033") == []
+
+
+def test_names_come_from_the_linked_files_only():
+    assert ak.name_from_files(ak.case_files("C016")) == "Marelene Shaw Kerr"
+    assert ak.name_from_files(ak.case_files("C013")) == "Lemar"
+    assert ak.name_from_files(ak.case_files("C020")) == "Amber"
+    assert ak.name_from_files(ak.case_files("C027")) == "Valecia"
+    assert ak.name_from_files([]) == ""

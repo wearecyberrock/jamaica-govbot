@@ -89,14 +89,15 @@ jobs:
       - name: Publish GitHub Release with Direct Setup.exe Download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.6.2-alpha
-          name: "Jahtaria Visa Intelligence Alpha v2.6.2 (Master Archive V2 powers question prediction)"
+          tag_name: v2.6.3-alpha
+          name: "Jahtaria Visa Intelligence Alpha v2.6.3 (names for the archive cases, archive-powered prediction)"
           body: |
-            ## Jahtaria Visa Intelligence Alpha — v2.6.2 (Windows Setup.exe)
+            ## Jahtaria Visa Intelligence Alpha — v2.6.3 (Windows Setup.exe)
 
-            Run **`Jahtaria-Visa-Intelligence-Alpha-Setup-2.6.2.exe`** over your existing install. Your local client records, accounts, extensions and Obsidian vault are kept.
+            Run **`Jahtaria-Visa-Intelligence-Alpha-Setup-2.6.3.exe`** over your existing install. Your local client records, accounts, extensions and Obsidian vault are kept.
 
-            ### New in v2.6.2
+            ### New in v2.6.3
+            - **Names for 15 more archive cases:** each case is linked to its own source documents by exact file fingerprint (SHA-256), and named from them (full name where the files give it, first name where that is all they give). 27 of 34 cases now show a name; the 7 with no documents stay "Reference Case".
             - **The archive now drives predictions:** all 76 extracted documents (assessments, mock interviews, screenings, transcripts) are searched for each client's profile; the most relevant real past cases are given to the AI when it predicts or generates questions and when it answers about a client, with source IDs. A client's own files are linked only by full name (never by first name alone).
             - **Fixed:** client names from the archive now show for every named case (built-in sample names no longer override them for C001, C002, C004, C005).
             - **JAHTARIA Master Archive V2 database built in:** 33 cases, 42 interview events (up from 37), and the 86-file source manifest with originals and extracted text.
