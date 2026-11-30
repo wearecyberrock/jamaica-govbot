@@ -89,19 +89,17 @@ jobs:
       - name: Publish GitHub Release with Direct Setup.exe Download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.5.2-alpha
-          name: "Jahtaria Visa Intelligence Alpha v2.5.2 (Live ChatGPT Codex Models, Auto-Failover & Latest Flagships)"
+          tag_name: v2.6.0-alpha
+          name: "Jahtaria Visa Intelligence Alpha v2.6.0 (Master Archive V2 database)"
           body: |
-            ## Jahtaria Visa Intelligence Alpha — v2.5.2 (Windows Setup.exe)
+            ## Jahtaria Visa Intelligence Alpha — v2.6.0 (Windows Setup.exe)
 
-            **Zero Python, zero Node.js, zero Docker required.** Run **`Jahtaria-Visa-Intelligence-Alpha-Setup-2.5.2.exe`** right over your existing install — **all your local client records, accounts, custom extensions, and Obsidian vault are preserved automatically.**
+            Run **`Jahtaria-Visa-Intelligence-Alpha-Setup-2.6.0.exe`** over your existing install. Your local client records, accounts, extensions and Obsidian vault are kept.
 
-            ### What's Fixed in v2.5.2 Alpha
-            - **Fixed ChatGPT Codex HTTP 400 Unsupported Model Error (`gpt-5.4` / `gpt-5.3-codex`):**
-              - **Live Per-Account Codex Model Discovery:** Queries `chatgpt.com/backend-api/codex/models` with your `ChatGPT-Account-ID` & residency headers (matching Hermes) so your model picker shows the exact latest models entitled on your ChatGPT account (`gpt-6-sol`, `gpt-6-luna`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.5`, etc.) instead of hardcoded retired slugs.
-              - **Automatic Unsupported-Model Migration & Failover:** If an existing install had an older/retired Codex model (`gpt-5.4`, `gpt-5.3-codex`, etc.) saved, the app automatically migrates to your account's top supported Codex model and automatically fails over on HTTP 400/404 model rejections.
-              - **Updated All Provider Flagship Catalogs:** Refreshed live discovery & curated fallbacks for ChatGPT Codex, OpenAI API, Anthropic Claude (`claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-4-6`), xAI Grok (`grok-4.6`), OpenRouter, Qwen (`qwen3.8-max`), and MiniMax (`MiniMax-M3`).
-            - **Includes all v2.5.1 – v2.3.1 Alpha Fixes & Features:** Instant model picker sync, 1-click Disconnect for Antigravity/Codex/Claude, clean `★ Auto` routing, Safe Self-Evolving Live Extensions Engine, Quiz Builder propagation canvas, 94/6 Documents-First risk engine, Windows SSL certificate store fix, and built-in auto-update popup.
+            ### New in v2.6.0
+            - **JAHTARIA Master Archive V2 database built in:** 33 cases, 42 interview events (up from 37), and the 86-file source manifest with originals and extracted text.
+            - A **new** database is seeded from V2. An existing database is not overwritten: to load V2, start with a fresh data folder.
+            - Includes every v2.5.2 fix (live ChatGPT Codex model discovery and failover, refreshed provider catalogs).
           files: |
             desktop/dist/*.exe
             JAHTARIA_ALPHA_USER_GUIDE.md
