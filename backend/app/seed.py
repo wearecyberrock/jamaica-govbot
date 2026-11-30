@@ -21,6 +21,7 @@ from app.config import (
     SEED_CLIENT_EMAIL,
     SEED_CLIENT_PASSWORD,
     SEED_PACKAGE_DIR,
+    MASTER_ARCHIVE_DIR,
     SEED_STAFF_EMAIL,
     SEED_STAFF_PASSWORD,
     encrypt_value,
@@ -662,7 +663,10 @@ def seed_all(db: Session) -> None:
             },
         }
 
-        cases_path = SEED_PACKAGE_DIR / "cases_pseudonymized.jsonl"
+        # V2 archive first (has client_name), then the v0.1 pseudonymised package.
+        cases_path = MASTER_ARCHIVE_DIR / "not restricted" / "cases_named.jsonl"
+        if not cases_path.exists():
+            cases_path = SEED_PACKAGE_DIR / "cases_pseudonymized.jsonl"
         if cases_path.exists():
             for line in cases_path.read_text(encoding="utf-8").splitlines():
                 if not line.strip():
@@ -676,7 +680,7 @@ def seed_all(db: Session) -> None:
                     case_id=cid,
                     access_code=f"JAH-{cid}",
                     pseudonym=f"Reference Case {cid}",
-                    full_name=extra.get("full_name", f"Reference Case {cid}"),
+                    full_name=extra.get("full_name") or item.get("client_name") or f"Reference Case {cid}",
                     nationality="Jamaica",
                     parish=extra.get("parish", "Kingston & St. Andrew"),
                     visa_class=item.get("visa_class") if item.get("visa_class") != "unknown" else "B1/B2",
@@ -760,9 +764,11 @@ def seed_all(db: Session) -> None:
         db.add(c34)
         db.commit()
 
-    # 7. Seed all 37 Interview Events from interview_events.jsonl
+    # 7. Seed the interview events (42 in the V2 archive, 37 in v0.1)
     if db.query(InterviewEvent).count() == 0:
-        ev_path = SEED_PACKAGE_DIR / "interview_events.jsonl"
+        ev_path = MASTER_ARCHIVE_DIR / "evaluation" / "interview_events.jsonl"
+        if not ev_path.exists():
+            ev_path = SEED_PACKAGE_DIR / "interview_events.jsonl"
         if ev_path.exists():
             for line in ev_path.read_text(encoding="utf-8").splitlines():
                 if not line.strip():
