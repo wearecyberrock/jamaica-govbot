@@ -89,14 +89,15 @@ jobs:
       - name: Publish GitHub Release with Direct Setup.exe Download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.6.4-alpha
-          name: "Jahtaria Visa Intelligence Alpha v2.6.4 (the assistant knows every client; archive-powered prediction)"
+          tag_name: v2.6.5-alpha
+          name: "Jahtaria Visa Intelligence Alpha v2.6.5 (the assistant knows itself and every client)"
           body: |
-            ## Jahtaria Visa Intelligence Alpha — v2.6.4 (Windows Setup.exe)
+            ## Jahtaria Visa Intelligence Alpha — v2.6.5 (Windows Setup.exe)
 
-            Run **`Jahtaria-Visa-Intelligence-Alpha-Setup-2.6.4.exe`** over your existing install. Your local client records, accounts, extensions and Obsidian vault are kept.
+            Run **`Jahtaria-Visa-Intelligence-Alpha-Setup-2.6.5.exe`** over your existing install. Your local client records, accounts, extensions and Obsidian vault are kept.
 
-            ### New in v2.6.4
+            ### New in v2.6.5
+            - **The assistant knows its own app:** it can explain Chat vs Task Mode, the Human Approval Gate, client files, interview preparation, documents and the other tools, instead of calling itself a general chat.
             - **The assistant knows every client:** for CEO and staff, every chat now includes the full client roster (case, name, visa, stage, outcome, standing), so "list all clients" works. Applicants never see it.
             - **Names for 15 more archive cases:** each case is linked to its own source documents by exact file fingerprint (SHA-256), and named from them (full name where the files give it, first name where that is all they give). 27 of 34 cases now show a name; the 7 with no documents stay "Reference Case".
             - **The archive now drives predictions:** all 76 extracted documents (assessments, mock interviews, screenings, transcripts) are searched for each client's profile; the most relevant real past cases are given to the AI when it predicts or generates questions and when it answers about a client, with source IDs. A client's own files are linked only by full name (never by first name alone).
