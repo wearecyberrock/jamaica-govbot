@@ -990,6 +990,20 @@ def _build_client_context(db: Session, client: ClientCase | None, extra_context:
     return ("\n\n" + "\n\n".join(blocks)) if blocks else ""
 
 
+def _client_roster(db: Session, limit: int = 300) -> str:
+    """Every client file, one line each, for agency staff questions like "list all clients"."""
+    rows = db.query(ClientCase).order_by(ClientCase.case_id.asc()).limit(limit).all()
+    if not rows:
+        return ""
+    lines = [
+        f"  - {c.case_id} | {c.full_name or c.pseudonym} | {c.visa_class or '-'} | stage {c.pipeline_stage or '-'} | "
+        f"outcome {c.outcome or 'unknown'} | standing {c.standing_score}%"
+        for c in rows
+    ]
+    return (f"\n\nAgency Client Roster ({len(rows)} client files; 'Reference Case' means the archive holds no name for it):\n"
+            + "\n".join(lines))
+
+
 def answer_customer_question(
     db: Session,
     message: str,
@@ -1004,6 +1018,8 @@ def answer_customer_question(
     relevant_sources, had_match = _gather_gov_context(db, message)
     context_lines = [f"- [{s.name} ({s.agency})]({s.url}): {s.verified_summary}" for s in relevant_sources]
     case_ctx = _build_client_context(db, client, extra_context=extra_context)
+    if user_role in ("ceo", "staff"):  # agency staff see the whole roster; applicants never do
+        case_ctx += _client_roster(db)
 
     effective_history = (
         _normalize_history(history)
