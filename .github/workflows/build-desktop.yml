@@ -69,6 +69,8 @@ jobs:
           Copy-Item -Recurse -Force data/seed_package/* desktop/resources/seed-data/seed_package/
           Copy-Item -Recurse -Force data/official_pdfs/* desktop/resources/seed-data/official_pdfs/
           Copy-Item -Force data/jahtaria-logo.png desktop/resources/seed-data/jahtaria-logo.png
+          # JAHTARIA Master Archive V2: the desktop seeds new databases from it (backend/app/seed.py)
+          if (Test-Path data/master_archive_v2) { Copy-Item -Recurse -Force data/master_archive_v2 desktop/resources/seed-data/master_archive_v2 }
 
       - name: Build Windows Setup.exe (Electron Builder NSIS)
         working-directory: desktop
