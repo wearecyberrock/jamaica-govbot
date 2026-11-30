@@ -1,0 +1,2 @@
+RESTRICTED CLIENT DATA — do not distribute without authorization.
+86 original files; 76 machine-extracted text records. Originals authoritative. No OCR or audio transcription performed. Prior dataset preserved unchanged; updated named case records and events are provisional. Do not train on restricted folder. Review consent, identity linkage, duplicates, and accuracy first. Unknowns must remain unknown.
